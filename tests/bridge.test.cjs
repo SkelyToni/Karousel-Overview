@@ -35,12 +35,13 @@ function client(id, desktop = desktops[0], options = {}) {
 const a = client('a');
 const b = client('b');
 const off = client('off', desktops[0], {frameGeometry: {x: 998, y: 0, width: 500, height: 700}});
-const floating = client('float', desktops[1]);
+const floating = client('float', desktops[1], {skipSwitcher: true});
+const videoBridge = client('video-bridge', desktops[0], {resourceClass: 'xwaylandvideobridge'});
 const otherActivity = client('other-activity', desktops[0], {activities: ['elsewhere']});
 const otherScreen = client('other-screen', desktops[0], {output: {name: 'HDMI-1'}});
 const dock = client('dock', desktops[0], {normalWindow: false});
 const workspace = {desktops, currentDesktop: desktops[0], currentActivity: 'activity', activeWindow: b,
-  windows: [a, b, off, floating, otherActivity, otherScreen, dock]};
+  windows: [a, b, off, floating, videoBridge, otherActivity, otherScreen, dock]};
 function makeColumn(x, clients) {
   const windows = clients.map(c => ({client: {kwinClient: c, preferredWidth: 480}, height: 700}));
   const column = {gridX: x, getWidth: () => 500, getFirstWindow: () => windows[0],
@@ -73,6 +74,7 @@ bridge.attach(world, workspace, () => {throw new Error('unexpected new column');
 let rows = bridge.snapshot(screen);
 assert.equal(rows.length, 3, 'includes empty desktops');
 assert.deepEqual(Array.from(rows, r => r.id), ['one', 'two', 'three']);
+assert.equal(rows[0].floating.length, 0, 'the recording bridge must not appear as a floating preview');
 assert.deepEqual(Array.from(rows[0].windows, w => w.id), ['a', 'b', 'off'], 'layout order, not geometry or focus order');
 assert.equal(rows[0].columns[1].x, 1610, 'off-screen position comes from grid coordinates');
 assert.equal(rows[0].viewX, 600);

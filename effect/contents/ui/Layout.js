@@ -16,7 +16,9 @@ function clients(provider) {
 }
 
 function belongs(client, desktop, activity, screenName) {
+    // Karousel leaves the invisible recording bridge untiled. Skip it in the floating pass too.
     return (client.normalWindow || client.dialog) &&
+        client.resourceClass !== "xwaylandvideobridge" &&
         (!client.activities.length || client.activities.indexOf(activity) >= 0) &&
         (!client.desktops.length || client.desktops.some(function(d) { return d.id === desktop.id; })) &&
         client.output && client.output.name === screenName;

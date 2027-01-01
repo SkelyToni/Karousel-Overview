@@ -6,6 +6,7 @@ import QtTest
 Item {
     required property var screenView
     required property var overview
+    required property bool reopening
     required property var rowItems        // the view's desktop row Repeater
     required property var token
     property int extraDelay: 0
@@ -42,6 +43,16 @@ Item {
     Timer {
         interval: 400; running: true
         onTriggered: {
+            if (reopening) {
+                // selectedRow can be correct even when the first desktop is displayed.
+                var current = rowItems.itemAt(1);
+                var center = current.mapToItem(screenView, current.width / 2, current.height / 2);
+                var offset = center.y - screenView.height / 2;
+                console.log("SCROLLOVERVIEW-REOPEN", screenView.selectedRow === 1 && Math.abs(offset) < 1,
+                    "selected", screenView.selectedRow, "offset", offset);
+                overview.close();
+                return;
+            }
             openedPreviews = previews();
             var row = rowItems.itemAt(0);
             var source = row.previewItem(row.previewCount - 1);
@@ -64,7 +75,7 @@ Item {
         }
     }
     Timer {
-        interval: 550; running: true
+        interval: 550; running: !reopening
         onTriggered: {
             var previous = screenView.selectedWindow;
             keys.keyClick(Qt.Key_Left);
@@ -88,7 +99,7 @@ Item {
         onTriggered: console.log("SCROLLOVERVIEW-VSCROLL", screenView.selectedRow > scrollRow)
     }
     Timer {
-        interval: 700 + extraDelay; running: true
+        interval: 700 + extraDelay; running: !reopening
         onTriggered: {
             var row = rowItems.itemAt(screenView.selectedRow);
             var before = row.scrollPosition;

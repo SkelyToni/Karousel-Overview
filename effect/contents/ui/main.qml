@@ -261,7 +261,9 @@ KWin.SceneEffect {
             anchors.bottomMargin: Style.rowMargin
             clip: false
             contentWidth: width
-            contentHeight: rowColumn.height + height - view.rowHeight
+            // refresh() centers the current desktop before Column's first layout.
+            // Each row after the first adds exactly one scroll step.
+            contentHeight: height + Math.max(0, view.rows.length - 1) * view.rowStep
             boundsBehavior: Flickable.StopAtBounds
             flickableDirection: Flickable.VerticalFlick
             onMovementStarted: verticalMotion.stop()

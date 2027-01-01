@@ -148,7 +148,8 @@ Window {
         for marker in ["SCROLLOVERVIEW-STACK 3", "SCROLLOVERVIEW-SPLIT 4",
                        "SCROLLOVERVIEW-MOVE 3 1", "SCROLLOVERVIEW-FOCUS true", "SCROLLOVERVIEW-CLOSE",
                        "SCROLLOVERVIEW-HSCROLL true", "SCROLLOVERVIEW-VSCROLL true", "SCROLLOVERVIEW-PREVIEWS 4", "SCROLLOVERVIEW-ENDPOINT true", "SCROLLOVERVIEW-DROP-PREVIEW true", "SCROLLOVERVIEW-DROP-CLEAR true", "SCROLLOVERVIEW-KEY-LEFT true", "SCROLLOVERVIEW-KEY-MODIFIED true",
-                       "SCROLLOVERVIEW-SHORTCUTS-BLOCKED true", "SCROLLOVERVIEW-SHORTCUTS-BLOCKED false", "SCROLLOVERVIEW-KEY-DOWN true", "SCROLLOVERVIEW-KEY-UP true", "SCROLLOVERVIEW-KEY-RIGHT true"]:
+                       "SCROLLOVERVIEW-SHORTCUTS-BLOCKED true", "SCROLLOVERVIEW-SHORTCUTS-BLOCKED false", "SCROLLOVERVIEW-KEY-DOWN true", "SCROLLOVERVIEW-KEY-UP true", "SCROLLOVERVIEW-KEY-RIGHT true",
+                       "SCROLLOVERVIEW-PAN-KEY true", "SCROLLOVERVIEW-PAN-SETTLED true", "SCROLLOVERVIEW-HOVER true"]:
             if marker not in output:
                 raise RuntimeError(f"Runtime operation did not pass: {marker}; inspect {args.log}")
         errors = [line for line in output.splitlines() if

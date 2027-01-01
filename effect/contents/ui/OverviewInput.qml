@@ -35,6 +35,7 @@ Item {
         var index = windows.findIndex(function(w) { return w.id === view.selectedWindow; });
         index = index < 0 ? (direction < 0 ? windows.length - 1 : 0) :
             Math.max(0, Math.min(windows.length - 1, index + direction));
+        view.keepKeyboardSelection();
         view.selectedWindow = windows[index].id;
         var row = view.rowItem(view.selectedRow);
         if (row) row.ensureWindow(windows[index]);
@@ -44,19 +45,27 @@ Item {
     function navigateDesktop(direction) {
         var view = screenView;
         if (!view.rows.length) return;
-        var current = view.rows[view.selectedRow];
-        var old = current.windows.find(function(window) { return window.id === view.selectedWindow; });
-        var center = old ? old.x + old.width / 2 : current.viewX + view.screen.geometry.width / 2;
-        view.selectedRow = Math.max(0, Math.min(view.rows.length - 1, view.selectedRow + direction));
+        var next = view.selectedRow + direction;
+        if (next < 0 || next >= view.rows.length) return;
+        var source = view.rowItem(view.selectedRow);
+        var target = view.rowItem(next);
+        if (!source || !target) return;
+        var old = source.modelData.windows.find(w => w.id === view.selectedWindow);
+        var offset = old ? source.horizontalOffset(old) : 0;
         var nearest = null;
-        view.rows[view.selectedRow].windows.forEach(function(window) {
-            if (!nearest || Math.abs(window.x + window.width / 2 - center) <
-                Math.abs(nearest.x + nearest.width / 2 - center)) nearest = window;
+        var distance = Infinity;
+        target.modelData.windows.forEach(function(window) {
+            var dx = Math.abs(target.horizontalOffset(window) - offset);
+            if (dx < distance) {
+                distance = dx;
+                nearest = window;
+            }
         });
+        view.keepKeyboardSelection();
+        view.selectedRow = next;
         view.selectedWindow = nearest ? nearest.id : "";
-        view.centerRow(view.selectedRow, true);
-        var row = view.rowItem(view.selectedRow);
-        if (row && nearest) row.ensureWindow(nearest);
+        view.centerRow(next, true);
+        if (nearest) target.ensureWindow(nearest);
     }
 
     WheelHandler {

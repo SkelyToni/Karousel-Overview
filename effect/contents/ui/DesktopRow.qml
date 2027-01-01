@@ -65,9 +65,16 @@ Item {
         if (captured !== null && captured !== undefined) strip.contentX = captured + originPadding;
         closingOffsetX = strip.contentX - homeContentX;
     }
+    function centeredScroll(window) {
+        return stripX(window.x + window.width / 2, window.columnIndex) - strip.width / 2;
+    }
+    // Signed distance from the display center in overview pixels. Each row
+    // has its own scroll offset, origin padding and inter-column spacing.
+    function horizontalOffset(window) {
+        return centeredScroll(window) - strip.contentX;
+    }
     function ensureWindow(window) {
-        var center = stripX(window.x + window.width / 2, window.columnIndex);
-        horizontalMotion.animateTo(center - strip.width / 2);
+        horizontalMotion.animateTo(centeredScroll(window));
     }
     // Keep existing previews in their order so live thumbnails survive a
     // refresh, and work out how far to lift each column to center it.

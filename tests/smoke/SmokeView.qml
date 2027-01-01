@@ -22,6 +22,52 @@ Item {
 
     TestCase { id: keys; name: "OverviewKeys"; when: false }
 
+    // After SmokeEffect moves one window, start from it on the second row.
+    property string expectedPreview: ""
+    Timer {
+        interval: 1700 + extraDelay; running: true
+        onTriggered: {
+            screenView.centerRow(1);
+            screenView.selectedWindow = screenView.rows[1].windows[0].id;
+            // Desktop 2 contains a single centered window. Pan desktop 1
+            // independently so the preview directly above it is not column 1.
+            var target = rowItems.itemAt(0);
+            target.pan(10000);
+            var source = rowItems.itemAt(1).previewItem(0);
+            var x = source.mapToItem(screenView, source.width / 2, 0).x;
+            var distance = Infinity;
+            for (var i = 0; i < target.previewCount; ++i) {
+                var candidate = target.previewItem(i);
+                var dx = Math.abs(candidate.mapToItem(screenView, candidate.width / 2, 0).x - x);
+                if (dx < distance) {
+                    distance = dx;
+                    expectedPreview = candidate.modelData.id;
+                }
+            }
+            // A different preview will slide under this stationary pointer.
+            keys.mouseMove(screenView, screenView.width / 4, screenView.height / 2);
+            keys.keyClick(Qt.Key_Up);
+            checkSelection("PAN-KEY");
+        }
+    }
+    function checkSelection(label) {
+        var windows = screenView.rows[0].windows;
+        var selected = windows.findIndex(w => w.id === screenView.selectedWindow);
+        var expected = windows.findIndex(w => w.id === expectedPreview);
+        console.log("SCROLLOVERVIEW-" + label, screenView.selectedRow === 0 && expected > 0 && selected === expected,
+            "selected column", selected + 1, "expected", expected + 1);
+    }
+    Timer {
+        interval: 2250 + extraDelay; running: true
+        onTriggered: {
+            checkSelection("PAN-SETTLED");
+            // Moving within the same item must restore pointer selection.
+            var second = rowItems.itemAt(0).previewItem(1);
+            keys.mouseMove(second, second.width / 2 + 8, second.height / 2);
+            console.log("SCROLLOVERVIEW-HOVER", screenView.selectedWindow === second.modelData.id);
+        }
+    }
+
     // The close settles reveal at 0 just before the overview hides.
     Connections {
         target: overview

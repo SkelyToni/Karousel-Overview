@@ -117,6 +117,13 @@ KWin.SceneEffect {
         // the scale makes the camera a pure zoom about one fixed point, so the
         // destination window grows along a straight line instead of drifting.
         readonly property real cameraTravel: (1 - 1 / cameraScale) / (1 - zoom)
+        // Child mouse areas can receive synthetic hover events when the
+        // rows move. Track input in the untransformed view instead.
+        HoverHandler { id: pointer; blocking: false }
+        property var keyboardPointer: null
+        function keepKeyboardSelection() {
+            keyboardPointer = pointer.point.position;
+        }
         property int selectedRow: 0
         property string selectedWindow: ""
         property bool initialized: false

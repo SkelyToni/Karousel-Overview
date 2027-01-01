@@ -103,11 +103,19 @@ Item {
             preview.screenView.selectedRow = preview.row.index;
             preview.screenView.selectedWindow = preview.modelData.id;
         }
-        onEntered: {
-            if (preview.overview.closing || preview.overview.gesturing || preview.overview.draggedId) return;
+        function hoverSelect() {
+            if (preview.overview.closing || preview.overview.animating || preview.overview.draggedId) return;
+            var start = preview.screenView.keyboardPointer;
+            if (start) {
+                var here = mapToItem(preview.screenView, mouseX, mouseY);
+                if (Math.abs(here.x - start.x) < 1 && Math.abs(here.y - start.y) < 1) return;
+                preview.screenView.keyboardPointer = null;
+            }
             select();
         }
+        onEntered: hoverSelect()
         onPressed: function(mouse) {
+            preview.screenView.keyboardPointer = null;
             select();
             var point = mapToItem(preview.screenView, mouse.x, mouse.y);
             preview.token.x = point.x;
@@ -122,6 +130,7 @@ Item {
         onCanceled: preview.overview.draggedId = ""
         onPositionChanged: {
             if (drag.active) preview.overview.draggedId = preview.modelData.id;
+            else if (!pressed && containsMouse) hoverSelect();
         }
     }
 }

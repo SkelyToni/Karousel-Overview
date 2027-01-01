@@ -76,8 +76,8 @@ GLCore=true
         main_qml = ui / "main.qml"
         source = main_qml.read_text()
         hooks = {
-            "    id: effect\n": f"    SmokeEffect {{ overview: effect; shortcuts: shortcutGuard; extraDelay: {delay} }}\n",
-            "        id: view\n": f"        SmokeView {{ screenView: view; overview: effect; rowItems: rowRepeater; token: dragToken; extraDelay: {delay} }}\n",
+            "    id: effect\n": f"    SmokeEffect {{ id: smoke; overview: effect; shortcuts: shortcutGuard; extraDelay: {delay} }}\n",
+            "        id: view\n": f"        SmokeView {{ reopening: smoke.reopening; screenView: view; overview: effect; rowItems: rowRepeater; token: dragToken; extraDelay: {delay} }}\n",
         }
         for anchor, hook in hooks.items():
             if source.count(anchor) != 1:
@@ -113,13 +113,13 @@ Window {
                     processes.append(subprocess.Popen(["spectacle", "--background", "--nonotify", "--fullscreen",
                                                        "--output", str(args.screenshot.resolve())],
                                                       env=env, stdout=log, stderr=log))
-                    time.sleep(4.4)
+                    time.sleep(5.4)
                 else:
                     deadline = time.monotonic() + 12
                     while "SCROLLOVERVIEW-BRIDGE true" not in args.log.read_text() and time.monotonic() < deadline:
                         time.sleep(0.1)
                     time.sleep(0.7)
-                    time.sleep(18.9 if args.hot_reload else 3.9)
+                    time.sleep(18.9 if args.hot_reload else 4.9)
                 if args.hot_reload:
                     source_root = temp / "update-source"
                     (source_root / "tools").mkdir(parents=True)
@@ -145,7 +145,7 @@ Window {
         output = args.log.read_text()
         if "SCROLLOVERVIEW-BRIDGE true" not in output or "SCROLLOVERVIEW-VIEW 3 4" not in output:
             raise RuntimeError(f"Overview smoke markers missing; inspect {args.log}")
-        for marker in ["SCROLLOVERVIEW-STACK 3", "SCROLLOVERVIEW-SPLIT 4",
+        for marker in ["SCROLLOVERVIEW-REOPEN true", "SCROLLOVERVIEW-STACK 3", "SCROLLOVERVIEW-SPLIT 4",
                        "SCROLLOVERVIEW-MOVE 3 1", "SCROLLOVERVIEW-FOCUS true", "SCROLLOVERVIEW-CLOSE",
                        "SCROLLOVERVIEW-HSCROLL true", "SCROLLOVERVIEW-VSCROLL true", "SCROLLOVERVIEW-PREVIEWS 4", "SCROLLOVERVIEW-ENDPOINT true", "SCROLLOVERVIEW-DROP-PREVIEW true", "SCROLLOVERVIEW-DROP-CLEAR true", "SCROLLOVERVIEW-KEY-LEFT true", "SCROLLOVERVIEW-KEY-MODIFIED true",
                        "SCROLLOVERVIEW-SHORTCUTS-BLOCKED true", "SCROLLOVERVIEW-SHORTCUTS-BLOCKED false", "SCROLLOVERVIEW-KEY-DOWN true", "SCROLLOVERVIEW-KEY-UP true", "SCROLLOVERVIEW-KEY-RIGHT true"]:

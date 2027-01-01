@@ -7,6 +7,8 @@ import "Layout.js" as Layout
 // tools/smoke.py copies it into the staged package next to main.qml and
 // instantiates it there; it is never installed for real use.
 Item {
+    id: smokeEffect
+    property bool reopening: false
     required property var overview
     required property var shortcuts
     // Pushes the later steps back so a screenshot can catch the open overview.
@@ -49,6 +51,14 @@ Item {
         onTriggered: {
             overview.close();
             console.log("SCROLLOVERVIEW-CLOSE");
+        }
+    }
+    // The first pass moved a window to desktop 2 and focused it.
+    Timer {
+        interval: 7300 + extraDelay; running: true
+        onTriggered: {
+            smokeEffect.reopening = true;
+            overview.open();
         }
     }
 }
